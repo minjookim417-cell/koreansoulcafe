@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>내 지도 서비스</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      #map {
+        height: 90vh;
+        width: 100%;
+      }
+      #login {
+        margin: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>내 지도 서비스</h2>
+    <div id="login"></div>
+    <div id="map"></div>
+
+    <script>
+      // ✅ 로그인 성공 시 실행
+      function handleCredentialResponse(response) {
+        const data = jwt_decode(response.credential);
+        alert(`환영합니다, ${data.name}님!`);
+      }
+
+      // ✅ 구글맵 초기화
+      function initMap() {
+        const map = new google.maps.Map(document.getElementById("map"), {
+          zoom: 13,
+          center: { lat: 48.8566, lng: 2.3522 }, // 파리 기본 좌표
+        });
+
+        // ✅ 현재 위치 버튼
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const userPos = {
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude,
+              };
+              new google.maps.Marker({
+                position: userPos,
+                map: map,
+                title: "내 위치",
+              });
+              map.setCenter(userPos);
+            },
+            () => alert("위치 접근이 거부되었습니다.")
+          );
+        } else {
+          alert("이 브라우저는 위치 기능을 지원하지 않습니다.");
+        }
+      }
+    </script>
+
+    <!-- ✅ 구글 로그인 SDK -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/jwt-decode/build/jwt-decode.min.js"></script>
+    <script>
+      window.onload = function () {
+        google.accounts.id.initialize({
+          client_id: "673098007115-vtjjafcqu5cd9uemf69skkh3jknlnkt0.apps.googleusercontent.com",
+          callback: handleCredentialResponse,
+        });
+        google.accounts.id.renderButton(document.getElementById("login"), {
+          theme: "outline",
+          size: "large",
+        });
+      };
+    </script>
+
+    <!-- ✅ 구글맵 API -->
+    <script async
+      src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDXQHv6MRs1M6S3pwZph3xDv3Zc7tudYOM&callback=initMap">
+    </script>
+  </body>
+</html>
